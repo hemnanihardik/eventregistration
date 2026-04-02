@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<h1>Admin Dashboard</h1>
+
+<section class="admin-section">
+    <h2>Create New Event</h2>
+    <form method="POST" action="{{ url_for('create_event_route') }}" class="create-event-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name">Event Name *</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div class="form-group">
+                <label for="date">Date *</label>
+                <input type="date" id="date" name="date" required>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="venue">Venue *</label>
+                <input type="text" id="venue" name="venue" required>
+            </div>
+            <div class="form-group">
+                <label for="capacity">Capacity *</label>
+                <input type="number" id="capacity" name="capacity" min="1" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Event</button>
+    </form>
+</section>
+
+<section class="admin-section">
+    <h2>Manage Events & Registrations</h2>
+    
+    {% if events_data %}
+        {% for item in events_data %}
+        <div class="admin-event-card">
+            <div class="admin-event-header">
+                <div>
+                    <h3>{{ item.event['name'] }}</h3>
+                    <p>📅 {{ item.event['date'] }} | 📍 {{ item.event['venue'] }} | 
+                       🎟️ {{ item.count }}/{{ item.event['capacity'] }} registered</p>
+                </div>
+                <form method="POST" action="{{ url_for('delete_event_route', event_id=item.event['id']) }}" 
+                      onsubmit="return confirm('Delete this event and all registrations?');">
+                    <button type="submit" class="btn btn-danger btn-small">Delete Event</button>
+                </form>
+            </div>
+            
+            {% if item.registrations %}
+            <table class="registrations-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Registered At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reg in item.registrations %}
+                    <tr>
+                        <td>{{ reg['name'] }}</td>
+                        <td>{{ reg['email'] }}</td>
+                        <td>{{ reg['phone'] or '-' }}</td>
+                        <td>{{ reg['registered_at'] }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('delete_registration_route', reg_id=reg['id']) }}">
+                                <button type="submit" class="btn btn-danger btn-tiny">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="no-registrations">No registrations yet.</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="empty-state">No events created yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

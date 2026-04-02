@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Registration Successful{% endblock %}
+
+{% block content %}
+<div class="success-page">
+    <div class="success-card">
+        <div class="success-icon">✓</div>
+        <h1>Registration Successful!</h1>
+        <p>Thank you, <strong>{{ name }}</strong>!</p>
+        <p>You have successfully registered for <strong>{{ event['name'] }}</strong>.</p>
+        
+        <div class="event-summary">
+            <p><strong>📅 Date:</strong> {{ event['date'] }}</p>
+            <p><strong>📍 Venue:</strong> {{ event['venue'] }}</p>
+        </div>
+        
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Browse More Events</a>
+    </div>
+</div>
+{% endblock %}
